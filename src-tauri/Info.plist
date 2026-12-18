@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSCameraUsageDescription</key>
+  <string>Teams+ uses the camera when you turn on video in a call.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Teams+ uses the microphone so people can hear you in a call.</string>
+</dict>
+</plist>

@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "call",
+  "description": "The call window gets only the core defaults (events and the like). It shows, hides and closes itself through Teams+'s own commands.",
+  "windows": [
+    "call"
+  ],
+  "permissions": [
+    "core:default"
+  ]
+}

@@ -1,0 +1,9 @@
+/target
+/src-tauri/gen
+*.swp
+.DS_Store
+/node_modules
+# Built by `npm run vendor`; not committed.
+/ui/vendor
+/ui-tests/.site
+/ui-tests/.shots

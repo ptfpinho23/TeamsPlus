@@ -1,0 +1,9 @@
+{
+  "productName": "TeamsPlus",
+  "bundle": {
+    "linux": {
+      "deb": { "desktopTemplate": "linux/teams-plus.desktop" },
+      "rpm": { "desktopTemplate": "linux/teams-plus.desktop" }
+    }
+  }
+}

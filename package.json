@@ -1,0 +1,13 @@
+{
+  "name": "teams-plus-ui-vendor",
+  "private": true,
+  "description": "Builds the one third-party script Teams+'s call window needs. The rest of ui/ has no build step.",
+  "scripts": {
+    "vendor": "node scripts/build-vendor.mjs"
+  },
+  "devDependencies": {
+    "@azure/communication-calling": "2.0.0",
+    "@azure/communication-common": "2.5.0",
+    "esbuild": "0.25.12"
+  }
+}

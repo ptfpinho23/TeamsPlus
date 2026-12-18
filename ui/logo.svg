@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<!-- The Teams+ mark: a T and a plus on an indigo tile. Drawn for this project; it is not Microsoft's logo. -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7b83eb"/>
+      <stop offset="1" stop-color="#4347a8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#g)"/>
+  <circle cx="722.0" cy="346.0" r="196.0" fill="#fff" fill-opacity=".14"/>
+  <path fill="#fff" d="M200.0 300.0H560.0V392.0H426.0V770.0H334.0V392.0H200.0Z"/>
+  <path fill="#fff" d="M690.0 242.0H754.0V314.0H826.0V378.0H754.0V450.0H690.0V378.0H618.0V314.0H690.0Z"/>
+</svg>

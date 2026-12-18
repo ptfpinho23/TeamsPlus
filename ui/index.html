@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- This window shows messages written by other people, so it gets a narrower policy than the
+       app-wide one (which has to let the call window reach Microsoft's calling services). A page
+       must satisfy both: nothing here may load scripts, frames or data from anywhere but Teams+. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src ipc: http://ipc.localhost https://ipc.localhost; media-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <title>Teams+</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- First run: which app registration to sign in with -->
+  <section id="setup" class="screen" hidden>
+    <div class="card">
+      <div class="logo small" aria-hidden="true"></div>
+      <h1>Set up Teams+</h1>
+      <p>Teams+ signs in through an app registration in your organisation's Microsoft Entra ID.
+         Paste its IDs below. The README explains how to create one in a few minutes.</p>
+      <form id="setup-form">
+        <label>Application (client) ID
+          <input id="client-id" required autocomplete="off" spellcheck="false" placeholder="00000000-0000-0000-0000-000000000000">
+        </label>
+        <label>Directory (tenant) ID or domain
+          <input id="tenant" required autocomplete="off" spellcheck="false" value="organizations">
+        </label>
+        <p class="hint">Use "organizations" to allow any work or school account.</p>
+        <p class="error" id="setup-error" hidden></p>
+        <button type="submit" class="primary">Save</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="signin" class="screen" hidden>
+    <div class="card center">
+      <div class="logo" aria-hidden="true"></div>
+      <h1>Teams+</h1>
+      <p>Your chats, channels and calendar, without the wait.</p>
+      <button id="signin-button" class="primary">Sign in with your work account</button>
+      <p class="hint" id="signin-hint">Your browser opens to sign in, then you come back here.</p>
+      <p class="error" id="signin-error" hidden></p>
+      <button id="change-registration" class="link">Change app registration</button>
+    </div>
+  </section>
+
+  <main id="app" class="view-chat" hidden>
+    <header class="titlebar" data-tauri-drag-region>
+      <div class="brand" data-tauri-drag-region><span class="logo tiny" aria-hidden="true"></span>Teams+</div>
+      <label class="search">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
+        <input id="filter" type="search" placeholder="Search (Ctrl+E)" autocomplete="off" spellcheck="false" title="Type to filter the list. Press Enter to search all messages.">
+      </label>
+      <button class="me" id="me-button" title="Account">
+        <span class="avatar" id="me-avatar"></span><span class="presence" id="me-presence"></span>
+      </button>
+      <div class="winctl" id="winctl" hidden>
+        <button id="win-min" title="Minimise"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5.5h10"/></svg></button>
+        <button id="win-max" title="Maximise"><svg viewBox="0 0 10 10" aria-hidden="true"><rect x=".5" y=".5" width="9" height="9" rx="1"/></svg></button>
+        <button id="win-close" class="close" title="Close"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button>
+      </div>
+      <div class="menu" id="me-menu" hidden>
+        <div class="menu-head">
+          <span class="avatar big" id="me-avatar-big"></span>
+          <div><div class="menu-name" id="me-name"></div><div class="menu-mail" id="me-mail"></div></div>
+        </div>
+        <div class="menu-status" id="me-status"></div>
+        <div class="status-list" id="status-list" role="group" aria-label="Set your status">
+          <button data-status="Available"><span class="presence-dot Available"></span>Available</button>
+          <button data-status="Busy"><span class="presence-dot Busy"></span>Busy</button>
+          <button data-status="DoNotDisturb"><span class="presence-dot DoNotDisturb"></span>Do not disturb</button>
+          <button data-status="BeRightBack"><span class="presence-dot BeRightBack"></span>Be right back</button>
+          <button data-status="Away"><span class="presence-dot Away"></span>Appear away</button>
+          <button data-status="Offline"><span class="presence-dot"></span>Appear offline</button>
+          <button data-status=""><span class="presence-dot reset"></span>Reset status</button>
+        </div>
+        <div class="menu-stats" id="me-stats"></div>
+        <button id="calls-button">Call settings…</button>
+        <button id="signout-button">Sign out</button>
+      </div>
+    </header>
+
+    <nav class="appbar" aria-label="Sections">
+      <button class="app-item" data-view="activity" title="Activity (Ctrl+1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a5.5 5.5 0 0 0-5.5 5.5v3.2L4.8 16a1 1 0 0 0 .9 1.5h12.6a1 1 0 0 0 .9-1.5l-1.7-3.8V9A5.5 5.5 0 0 0 12 3.5zM9.8 19.5a2.3 2.3 0 0 0 4.4 0"/></svg>
+        <span>Activity</span>
+        <span class="badge" id="activity-badge" hidden></span>
+      </button>
+      <button class="app-item active" data-view="chat" title="Chat (Ctrl+2)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/></svg>
+        <span>Chat</span>
+        <span class="badge" id="chat-badge" hidden></span>
+      </button>
+      <button class="app-item" data-view="teams" title="Teams (Ctrl+3)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M3.5 19c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5zM15.5 14.2c.5-.2 1-.2 1.5-.2 2.3 0 4 1.8 4 4.3V19h-5"/></svg>
+        <span>Teams</span>
+      </button>
+      <button class="app-item" data-view="calendar" title="Calendar (Ctrl+4)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
+        <span>Calendar</span>
+      </button>
+    </nav>
+
+    <aside class="list-pane">
+      <div class="pane-head">
+        <h1 id="pane-title">Chat</h1>
+        <button class="icon" id="search-back" title="Back to the list" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+        <button class="icon" id="newchat-button" title="New chat (Ctrl+N)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.5 4H5.5A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16h9a1.5 1.5 0 0 0 1.5-1.5v-6M14.5 3.2l2.3 2.3-6.3 6.3-2.8.5.5-2.8z"/></svg></button>
+      </div>
+      <ul id="list" class="list" role="listbox" aria-label="Conversations"></ul>
+      <p class="empty" id="list-empty" hidden></p>
+    </aside>
+
+    <section class="conversation">
+      <header class="conv-head">
+        <span class="avatar" id="conv-avatar" hidden></span>
+        <div class="conv-titles">
+          <h2 id="conv-title"></h2>
+          <span id="conv-sub" class="sub"></span>
+        </div>
+        <nav class="tabs" id="conv-tabs" hidden><span class="tab active" id="conv-tab">Chat</span></nav>
+        <div class="conv-actions">
+          <button class="primary small" id="join-button" hidden>Join</button>
+          <div class="call-group" id="call-group" hidden>
+            <button id="video-call" title="Video call">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2"/><path d="M15.5 10.5l5-3v9l-5-3z"/></svg>
+            </button>
+            <button id="audio-call" title="Audio call">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5l2.5.5 1.2 4-2 1.5a11 11 0 0 0 5.8 5.8l1.5-2 4 1.2.5 2.5c0 1.2-1 2-2.2 2C10.7 19 5 13.3 5 5.7c0-1.2.8-2.2 2-2.2z"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+      <div id="messages" class="messages" aria-live="polite">
+        <div class="welcome" id="welcome">
+          <div class="logo" aria-hidden="true"></div>
+          <p>Pick a chat or a channel to start.</p>
+        </div>
+      </div>
+      <form id="composer" class="composer" hidden>
+        <div class="compose-box">
+          <textarea id="compose" rows="1" placeholder="Type a message" aria-label="Message"></textarea>
+          <div class="compose-tools">
+            <button type="button" class="tool" id="emoji-button" title="Emoji">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1.8 2 5.2 2 7 0M9.5 9.8v.4M14.5 9.8v.4"/></svg>
+            </button>
+            <span class="tool-sep"></span>
+            <button type="submit" class="send" id="send" title="Send (Enter)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5l16.5 7.5L4 19.5l2.5-7.5z M6.5 12h7"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="emoji-pop" id="emoji-pop" hidden></div>
+      </form>
+      <ul class="mention-pop" id="mention-pop" role="listbox" aria-label="People to mention" hidden></ul>
+    </section>
+
+    <section class="calendar" id="calendar" hidden>
+      <header class="cal-toolbar">
+        <h1>Calendar</h1>
+        <button id="cal-today" class="outline">Today</button>
+        <button id="cal-prev" class="icon" title="Previous week"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg></button>
+        <button id="cal-next" class="icon" title="Next week"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg></button>
+        <span id="cal-label" class="cal-label"></span>
+        <span class="spacer"></span>
+        <div class="segmented" role="group" aria-label="Days shown">
+          <button data-mode="workweek" class="active">Work week</button>
+          <button data-mode="week">Week</button>
+        </div>
+      </header>
+      <div class="cal-days" id="cal-days"></div>
+      <div class="cal-allday" id="cal-allday"></div>
+      <div class="cal-scroll" id="cal-scroll">
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+      <div class="event-card" id="event-card" hidden></div>
+    </section>
+  </main>
+
+  <!-- New chat -->
+  <div class="overlay" id="newchat" hidden>
+    <form class="dialog" id="newchat-form">
+      <h2>New chat</h2>
+      <label for="newchat-input">To</label>
+      <div class="people-field" id="newchat-field">
+        <span class="chips" id="newchat-chips"></span>
+        <input id="newchat-input" placeholder="Type a name or an email address" autocomplete="off" spellcheck="false">
+      </div>
+      <ul class="people-results" id="newchat-results"></ul>
+      <label id="newchat-topic-row" hidden>Group name (optional)
+        <input id="newchat-topic" maxlength="120" autocomplete="off">
+      </label>
+      <p class="error" id="newchat-error" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="outline" id="newchat-cancel">Cancel</button>
+        <button type="submit" class="primary" id="newchat-start" disabled>Start chat</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Call settings -->
+  <div class="overlay" id="calls" hidden>
+    <form class="dialog wide" id="calls-form">
+      <h2>Calls inside Teams+</h2>
+      <p id="calls-summary" class="hint"></p>
+      <p class="hint">Calls use Microsoft's Azure Communication Services, which needs a resource in your Azure
+        subscription. Microsoft bills that resource per minute of call. Leave everything empty to keep opening
+        calls in the Microsoft Teams app. The README has the steps.</p>
+      <label>Resource endpoint
+        <input id="calls-endpoint" autocomplete="off" spellcheck="false" placeholder="https://your-resource.communication.azure.com">
+      </label>
+      <label>Access key
+        <input id="calls-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the key (kept in your system's credential store)">
+      </label>
+      <label>Or a token server address, for a team
+        <input id="calls-token-url" autocomplete="off" spellcheck="false" placeholder="https://calls.example.com/token">
+      </label>
+      <label class="check"><input type="checkbox" id="calls-ring"> Ring in Teams+ for incoming calls (keeps the calling library loaded, which uses more memory)</label>
+      <p class="error" id="calls-error" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="outline" id="calls-cancel">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- A picture from a message, enlarged -->
+  <div class="overlay lightbox" id="lightbox" hidden><img id="lightbox-img" alt="Picture"></div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

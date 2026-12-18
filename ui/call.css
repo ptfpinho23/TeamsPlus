@@ -1,0 +1,131 @@
+/* Teams+ — the call window. Always dark, like a stage.
+   Nothing here draws filters, masks or blurs over video: every tile is a plain box the
+   compositor can hand straight to the GPU. */
+:root {
+  --stage: #1b1b1f;
+  --panel: #26262c;
+  --tile: #303038;
+  --ink: #ffffff;
+  --muted: #b5b5c0;
+  --brand: #7f85f5;
+  --brand-hover: #9299f7;
+  --danger: #c4314b;
+  --danger-hover: #d6455f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: grid; grid-template-rows: 40px 1fr 64px; overflow: hidden;
+  background: var(--stage); color: var(--ink);
+  font: 14px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  user-select: none; -webkit-user-select: none; cursor: default;
+}
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* ---------- top line ---------- */
+.top { display: flex; align-items: center; gap: 12px; padding: 0 14px; background: var(--panel); min-width: 0; }
+.who { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex: 1; }
+.who b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who span { color: var(--muted); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.note, .count { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.note { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* ---------- stage ---------- */
+.stage { position: relative; display: flex; gap: 8px; padding: 8px; min-height: 0; min-width: 0; overflow: hidden; }
+body:not([data-phase="call"]) .stage, body:not([data-phase="call"]) .bar { visibility: hidden; }
+.grid {
+  flex: 1; min-width: 0; min-height: 0; display: flex; flex-wrap: wrap; gap: 8px;
+  align-content: center; justify-content: center; overflow: hidden;
+}
+.tile {
+  position: relative; width: var(--tw, 320px); height: var(--th, 180px); flex: none;
+  background: var(--tile); border-radius: 6px; overflow: hidden; contain: strict;
+}
+.tile .video, .screen .video, .self { position: absolute; inset: 0; }
+/* The library puts its own element (holding the <video>) inside; it fills the box. */
+.video > *, .self > * { width: 100%; height: 100%; display: block; }
+.video video, .self video { width: 100%; height: 100%; display: block; }
+.tile .face { position: absolute; inset: 0; margin: auto; }
+.tile.has-video .face { display: none; }
+.face {
+  width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center;
+  background: #4a4a57; font-size: 24px; font-weight: 600;
+}
+.face.big { width: 96px; height: 96px; font-size: 32px; margin: 0 auto 12px; }
+.tile.small .face { width: 44px; height: 44px; font-size: 15px; }
+.label {
+  position: absolute; left: 6px; bottom: 6px; max-width: calc(100% - 12px); display: flex; align-items: center; gap: 6px;
+  padding: 2px 8px; border-radius: 4px; background: rgba(0, 0, 0, .62); font-size: 12px; line-height: 18px;
+}
+.label .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.label svg { width: 13px; height: 13px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.tile.speaking { outline: 2px solid var(--brand); outline-offset: -2px; }
+
+/* A shared screen takes the room; people move to a strip at the side. */
+.screen { position: relative; flex: 1; min-width: 0; background: #000; border-radius: 6px; overflow: hidden; contain: strict; }
+.stage.sharing .grid { flex: none; width: 196px; flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; align-content: stretch; }
+.stage.sharing.narrow .grid { display: none; }
+
+.self {
+  inset: auto 16px 16px auto; width: 176px; height: 99px; border-radius: 6px; overflow: hidden;
+  background: #000; box-shadow: 0 2px 10px rgba(0, 0, 0, .5); contain: strict;
+}
+.stage.sharing .self { width: 132px; height: 74px; }
+.sharing-note {
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+  padding: 4px 12px; border-radius: 4px; background: var(--danger); font-size: 12px; font-weight: 600;
+}
+
+/* ---------- cards (lobby, incoming, messages) ---------- */
+.card {
+  display: none; grid-row: 2; grid-column: 1; place-self: center; text-align: center;
+  width: min(440px, calc(100% - 32px)); padding: 28px 24px; border-radius: 10px; background: var(--panel);
+}
+body[data-phase="lobby"] #lobby,
+body[data-phase="incoming"] #incoming,
+body[data-phase="message"] #message { display: block; }
+.top { grid-row: 1; }
+.stage { grid-row: 2; grid-column: 1; }
+.bar { grid-row: 3; }
+.card h1 { margin: 0 0 6px; font-size: 20px; font-weight: 600; overflow-wrap: anywhere; }
+.card p { margin: 0 0 16px; color: var(--muted); overflow-wrap: anywhere; }
+.card p.small { font-size: 12px; text-align: left; user-select: text; -webkit-user-select: text; }
+.choices { display: flex; justify-content: center; gap: 20px; margin-bottom: 20px; }
+.choices label { display: flex; align-items: center; gap: 8px; }
+.row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.row button { min-height: 34px; padding: 4px 18px; border-radius: 4px; border: 1px solid transparent; font-weight: 600; }
+.plain { background: transparent; border-color: #5a5a66 !important; }
+.plain:hover { background: #33333b; }
+.go { background: var(--brand); color: #14142a; }
+.go:hover { background: var(--brand-hover); }
+.stop { background: var(--danger); color: #fff; }
+.stop:hover { background: var(--danger-hover); }
+
+/* ---------- controls ---------- */
+.bar { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; background: var(--panel); }
+.bar button {
+  display: grid; justify-items: center; gap: 1px; min-width: 60px; height: 50px; padding: 5px 8px 3px;
+  border: 0; border-radius: 6px; background: transparent; font-size: 11px; color: var(--ink);
+}
+.bar button:hover { background: #383840; }
+.bar button:disabled { opacity: .4; cursor: default; background: transparent; }
+.bar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.bar .slash { display: none; }
+.bar button.off .slash { display: inline; }
+.bar button.off { color: var(--muted); }
+.bar button.on { color: var(--brand); }
+.bar button.stop { background: var(--danger); color: #fff; margin-left: 10px; }
+.bar button.stop:hover { background: var(--danger-hover); }
+
+.toast {
+  position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); max-width: calc(100% - 32px);
+  padding: 8px 14px; border-radius: 6px; background: #000; font-size: 13px; z-index: 5;
+}
+
+@media (max-width: 520px) {
+  .bar button { min-width: 46px; }
+  .bar button span { display: none; }
+  .self { width: 120px; height: 68px; }
+}

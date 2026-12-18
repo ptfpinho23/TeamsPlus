@@ -1,0 +1,15 @@
+/* Preview only: stands in for the Windows 11 Mica backdrop, which a browser cannot show. */
+html {
+  background:
+    radial-gradient(60% 80% at 10% 0%, #b9c6f2 0%, transparent 70%),
+    radial-gradient(50% 70% at 90% 10%, #f3c9d9 0%, transparent 70%),
+    radial-gradient(70% 90% at 50% 100%, #c6e6e3 0%, transparent 70%), #e9ebf2;
+}
+@media (prefers-color-scheme: dark) {
+  html {
+    background:
+      radial-gradient(60% 80% at 10% 0%, #2a3160 0%, transparent 70%),
+      radial-gradient(50% 70% at 90% 10%, #4a2a3c 0%, transparent 70%),
+      radial-gradient(70% 90% at 50% 100%, #1d3a38 0%, transparent 70%), #16171c;
+  }
+}
