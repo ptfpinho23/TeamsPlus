@@ -35,7 +35,7 @@ Installers are on the [Releases page](../../releases/latest).
 | System  | Intel / AMD                 | ARM                         |
 | ------- | --------------------------- | --------------------------- |
 | Windows | `-setup.exe`, `.msi`        | `-setup.exe`                |
-| macOS   | `.dmg`                      | `.dmg` (Apple Silicon)      |
+| macOS   | —                           | `.dmg` (Apple Silicon)      |
 | Linux   | `.deb`, `.rpm`, `.AppImage` | `.deb`, `.rpm`, `.AppImage` |
 
 The installers are not signed with a paid certificate. Windows asks once (**More info → Run
