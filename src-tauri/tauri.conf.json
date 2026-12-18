@@ -1,7 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Teams+",
-  "version": "0.1.0",
   "identifier": "dev.teamsplus.desktop",
   "build": {
     "frontendDist": "../ui"
@@ -28,7 +27,8 @@
       "icons/icon.ico"
     ],
     "macOS": {
-      "entitlements": "Entitlements.plist"
+      "entitlements": "Entitlements.plist",
+      "signingIdentity": "-"
     }
   }
 }

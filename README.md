@@ -213,6 +213,30 @@ Every push builds installers for all three systems in GitHub Actions (`.github/w
 `.deb`, `.rpm` and AppImage on Linux, `.msi` and `.exe` on Windows, and a universal `.dmg` on
 macOS. The builds are not code-signed, so macOS and Windows warn on first open.
 
+### Releases
+
+Pushing a version tag publishes a release with installers (`.github/workflows/release.yml`):
+
+```sh
+# after setting the new version in src-tauri/Cargo.toml (the tag must match it)
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+| System  | Intel / AMD (x64)             | ARM (arm64)                 |
+| ------- | ----------------------------- | --------------------------- |
+| Linux   | `.deb`, `.rpm`, `.AppImage`   | `.deb`, `.rpm`, `.AppImage` |
+| Windows | `-setup.exe`, `.msi`          | `-setup.exe`                |
+| macOS   | `.dmg`                        | `.dmg` (Apple Silicon)      |
+
+The release starts as a draft and is published once all six builds have added their files; if
+one fails, the draft stays with the rest. Release files are named `TeamsPlus_…`, because
+GitHub renames files with special characters.
+
+The installers are not signed with a paid certificate. Windows shows a SmartScreen warning
+(**More info → Run anyway**). The macOS apps carry an ad-hoc signature, which Apple Silicon needs
+to run them at all; macOS still asks you to allow the app once under **System Settings → Privacy &
+Security → Open Anyway**.
+
 ### Tests
 
 ```sh
